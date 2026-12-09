@@ -40,7 +40,7 @@ permissions:
 
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # pinned: ubuntu-latest moves to 26.04, test before following it
     timeout-minutes: 90
     env:
       PDLWATCH_DB: data/real/pdlwatch.duckdb
@@ -52,9 +52,17 @@ jobs:
       AUDIT_ROWS: ${{ inputs.audit }}
       USE_LLM: ${{ inputs.llm }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      # a mirror that drops out for a minute shouldn't fail the day's run: apt retries each
+      # download, and the whole install is tried three times, a minute apart
       - name: OCR engine
-        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get -o Acquire::Retries=5 update \
+              && sudo apt-get -o Acquire::Retries=5 install -y tesseract-ocr && exit 0
+            echo "::warning::apt failed (attempt $i of 3); retrying in 60 s"; sleep 60
+          done
+          exit 1
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
