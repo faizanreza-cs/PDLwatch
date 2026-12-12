@@ -25,7 +25,17 @@ from pdlwatch.synth.states import STATES
 DATASET_URL = "https://huggingface.co/datasets/faizanreza01/medicaid-pdl-coverage"
 REPO_URL = "https://github.com/faizanreza-cs/PDLwatch"
 ASSETS = Path(__file__).with_name("tracker_assets")
-FONTS = ("inter.woff2", "serif-italic.woff2", "mono.woff2")
+# the logo: one state tile cut on the diagonal, non-preferred (ink) and preferred (accent)
+LOGO_UL = "M214.04 30.64A42 42 0 0 0 184.34 18.34H60.34A42 42 0 0 0 18.34 60.34V184.34A42 42 0 0 0 30.64 214.04Z"
+LOGO_LR = "M225.36 41.96A42 42 0 0 1 237.66 71.66V195.66A42 42 0 0 1 195.66 237.66H71.66A42 42 0 0 1 41.96 225.36Z"
+
+
+def logo(cls: str, top: str = "var(--ink)") -> str:
+    return (
+        f'<svg class="{cls}" viewBox="0 0 256 256" aria-hidden="true" focusable="false">'
+        f'<path fill="{top}" d="{LOGO_UL}"/><path fill="var(--accent)" d="{LOGO_LR}"/></svg>'
+    )
+
 
 FEATURED: list[tuple[str, list[str]]] = [
     ("GLP-1 and obesity", ["semaglutide", "tirzepatide", "liraglutide", "dulaglutide"]),
@@ -155,12 +165,16 @@ def _page(title: str, body: str, depth: int, description: str = "", lead: str = 
 <meta property="og:description" content="{desc}">
 <link rel="preload" href="{up}assets/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="{up}assets/favicon.ico" sizes="48x48">
+<link rel="icon" href="{up}assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png">
+<link rel="manifest" href="{up}assets/site.webmanifest">
 <link rel="stylesheet" href="{up}assets/tracker.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="wrap">
-  <a class="brand" href="{up}index.html"><i aria-hidden="true"></i>PDL tracker</a>
+  <a class="brand" href="{up}index.html">{logo("mark")}PDL tracker</a>
   <nav aria-label="Main"><a href="{up}index.html#browse">Drugs</a><a href="{up}states/index.html">States</a><a href="{up}changes.html">Changes</a><a href="{DATASET_URL}">Data</a></nav>
 </div></header>
 <main id="main">
@@ -178,7 +192,7 @@ def _page(title: str, body: str, depth: int, description: str = "", lead: str = 
       reading errors are possible, so check the linked source page before relying on a row. Not medical,
       legal or reimbursement advice.</p>
     </div>
-    <div class="fitbox"><span class="wordmark" data-fit>PDL tracker</span></div>
+    <div class="fitbox"><span class="wordmark" data-fit>{logo("wm-mark", "var(--paper)")}PDL tracker</span></div>
   </div>
 </footer>
 <script src="{up}assets/site.js" defer></script>
@@ -236,8 +250,9 @@ def build(data: Path, out: Path) -> dict[str, Any]:
         (out / sub).mkdir(parents=True, exist_ok=True)
     (out / "assets" / "tracker.css").write_text(CSS)
     (out / "assets" / "site.js").write_text(SITE_JS)
-    for font in FONTS:
-        shutil.copyfile(ASSETS / font, out / "assets" / font)
+    for asset in ASSETS.iterdir():  # fonts, logo and icons
+        if asset.suffix != ".txt":
+            shutil.copyfile(asset, out / "assets" / asset.name)
 
     tracked = set(states.loc[states["status"] == "tracked", "state"])
     n_tracked = len(tracked)
@@ -505,7 +520,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.0
 .nav{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);text-decoration:none;letter-spacing:-.02em;white-space:nowrap}
-.brand i{width:10px;height:10px;border-radius:2px;background:var(--accent)}
+.brand .mark{width:22px;height:22px;flex:none}.wm-mark{width:.7em;height:.7em;margin-right:.1em;vertical-align:-.02em}
 .nav nav{display:flex;gap:2px}.nav nav a{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);text-decoration:none;padding:8px 12px;border-radius:999px;transition:background .2s var(--out)}
 .nav nav a:hover{background:var(--stone);color:var(--ink)}
 .eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 22px}
