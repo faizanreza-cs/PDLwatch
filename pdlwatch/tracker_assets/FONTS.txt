@@ -1,0 +1,6 @@
+Fonts used by the tracker pages, all under the SIL Open Font License 1.1
+(https://openfontlicense.org):
+
+inter.woff2          Inter, by Rasmus Andersson (https://github.com/rsms/inter)
+serif-italic.woff2   Instrument Serif Italic, by Instrument (https://github.com/Instrument/instrument-serif)
+mono.woff2           JetBrains Mono, by JetBrains (https://github.com/JetBrains/JetBrainsMono)
