@@ -189,6 +189,8 @@ def selecting(entries: list[dict[str, Any]],
             return False
         if "url" in s:
             return bool(s["url"] == e.get("url"))
+        if "file" in s:  # a copy saved by hand
+            return bool(s["file"] == e.get("source"))
         text = f"{e.get('url') or ''} {e.get('label') or ''}"
         return s.get("page") == e.get("source") and bool(re.search(s.get("match", MATCH), text))
 
@@ -260,6 +262,35 @@ def _download(p: Politeness, state: str, title: str, source: str, url: str, fold
     return f
 
 
+def _saved(state: str, title: str, entry: dict[str, Any], base: Path, folder: Path,
+           by_sha: dict[str, str]) -> Fetched:  # fmt: skip
+    """A list saved by hand and committed with the sources: for a state whose site forbids
+    automated downloads in its robots.txt, so PDLwatch never requests it. ``source_url`` records
+    where a person downloaded it, for the documents table."""
+    now = datetime.now(UTC).isoformat(timespec="seconds")
+    f = Fetched(state, title, entry["file"], entry.get("source_url"), "error", fetched_at=now,
+                detail="saved by hand")  # fmt: skip
+    path = base / entry["file"]
+    if not path.is_file():
+        f.status, f.detail = "not_found", f"no file at {entry['file']}"
+        return f
+    body = path.read_bytes()
+    kind = _kind(body, path.name, "")
+    if kind is None:
+        f.status, f.detail = "not_pdf", path.suffix
+        return f
+    sha = hashlib.sha256(body).hexdigest()
+    name = by_sha.get(f"{state}:{sha}")
+    f.status = "not_modified" if name else "ok"
+    if name is None:
+        name = f"{state}-{_slug(path.stem)}-{sha[:8]}{kind}"
+        (folder / name).write_bytes(body)
+        by_sha[f"{state}:{sha}"] = name
+        f.new = True
+    f.file, f.sha256, f.bytes = name, sha, len(body)
+    return f
+
+
 def fetch(sources: Path, out: Path, states: list[str] | None = None,
           client: httpx.Client | None = None, delay: float = 1.0) -> list[Fetched]:  # fmt: skip
     """Download every source (or those of ``states``) into ``out/pdfs``: new files only, kept
@@ -290,6 +321,9 @@ def fetch(sources: Path, out: Path, states: list[str] | None = None,
     try:
         for e in entries:
             state, title = e["state"], e["title"]
+            if "file" in e:
+                report(_saved(state, title, e, sources.parent, folder, by_sha))
+                continue
             if "url" in e:
                 links = [(e["url"], "")]
             else:

@@ -189,8 +189,14 @@ def header(line: Line, width: float) -> Layout | None:
     names = {r for r, _ in found}
     if "drug" in names and len(found) >= 2:
         mode = "record"
-    elif names & {"non_preferred", "not_covered", "preferred_pa"} or (
-        "preferred" in {role(p.text + " agents") for _, p in found} and len(found) >= 2
+    elif (
+        names & {"non_preferred", "not_covered", "preferred_pa"}
+        or ("preferred" in {role(p.text + " agents") for _, p in found} and len(found) >= 2)
+        # a list's own heading on a line of its own ("PREFERRED AGENTS", then its drugs, then
+        # "NON-PREFERRED AGENTS" and its drugs: the stacked layout of Arkansas and Delaware).
+        # Without it the preferred drugs above the first non-preferred heading are skipped, and
+        # once in a list every later "PREFERRED AGENTS" section is read as non-preferred
+        or (len(tagged) == 1 and found[0][0] == "preferred")
     ):
         mode = "list"
     else:
