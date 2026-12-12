@@ -572,3 +572,23 @@ def test_column_titles_naming_the_status_or_the_drug():
     assert lay is not None and lay.mode == "list"
     lay = layout.header(_line(100, ("Non Preferred Drugs", 27), ("Status", 193)), 900)
     assert lay is not None and lay.mode == "record" and lay.roles() == {"drug", "status"}
+
+
+def test_stacked_preferred_and_non_preferred_lists():
+    # Arkansas: each list's heading on its own line, the preferred list above the non-preferred
+    page = _page(
+        _line(100, ("PREFERRED AGENTS", 54)),
+        _line(115, ("BUTRANS (buprenorphine)", 68)),
+        _line(130, ("tramadol ER tablet", 68)),
+        _line(150, ("NON-PREFERRED AGENTS", 54)),
+        _line(165, ("BELBUCA (buprenorphine)", 68)),
+        _line(185, ("PREFERRED AGENTS", 54)),
+        _line(200, ("JOURNAVX (suzetrigine)", 68)),
+    )
+    rows, _ = layout.parse([page])
+    assert [(r.list_role, r.cells["drug"]) for r in rows] == [
+        ("preferred", "BUTRANS (buprenorphine)"),
+        ("preferred", "tramadol ER tablet"),
+        ("non_preferred", "BELBUCA (buprenorphine)"),
+        ("preferred", "JOURNAVX (suzetrigine)"),
+    ]

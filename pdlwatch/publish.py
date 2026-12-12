@@ -103,13 +103,14 @@ def build(
     for code, name in STATES.items():
         d = docs[docs["state"] == code]
         c = coverage[coverage["state"] == code]
-        status = (
-            "tracked"
-            if not d.empty
-            else "listed, not downloaded"
-            if code in listed
-            else "not tracked yet"
-        )
+        if not c.empty:
+            status = "tracked"
+        elif not d.empty:  # its list downloads, but no row is confirmed yet (a layout the
+            status = "downloaded, not yet readable"  # parser can't read, or all in review)
+        elif code in listed:
+            status = "listed, not downloaded"
+        else:
+            status = "not tracked yet"
         states.append(
             {
                 "state": code,
@@ -135,6 +136,9 @@ def build(
         "generated_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         "run": run_url,
         "states_tracked": tracked["state"].tolist(),
+        "states_downloaded_not_readable": states_df.loc[
+            states_df["status"] == "downloaded, not yet readable", "state"
+        ].tolist(),
         "states_listed_not_downloaded": states_df.loc[
             states_df["status"] == "listed, not downloaded", "state"
         ].tolist(),
@@ -196,7 +200,8 @@ daily by [PDLwatch](https://github.com/faizanreza-cs/PDLwatch). Last updated {da
 
 **Coverage today:** {len(tracked)} of 51 jurisdictions (50 states and DC), {c["products"]:,}
 products, {c["coverage_rows"]:,} state-product rows, {c["changes"]:,} recorded changes. States
-not in the table below are **not tracked yet**: a missing state means no data, not "not covered".
+not in the table below have no data yet (see `states` for why: not tracked yet, listed but not
+downloaded, or downloaded but not yet readable). A missing state means no data, not "not covered".
 
 ## Files
 

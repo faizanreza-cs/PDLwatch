@@ -24,7 +24,9 @@ def test_publish_writes_dataset(built, tmp_path):
     assert len(states) == 51  # all 50 states and DC, tracked or not
     tracked = set(states.loc[states["status"] == "tracked", "state"])
     assert tracked == set(m["states_tracked"])
-    assert set(coverage["state"].unique()) <= tracked  # a tracked state may have no rows yet
+    assert set(coverage["state"].unique()) == tracked  # tracked means it has rows
+    unread = set(states.loc[states["status"] == "downloaded, not yet readable", "state"])
+    assert unread == set(m["states_downloaded_not_readable"]) and not unread & tracked
     assert (states.loc[~states["state"].isin(tracked), "drugs_with_status"] == 0).all()
 
     manifest = json.loads((out / "manifest.json").read_text())

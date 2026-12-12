@@ -103,8 +103,12 @@ def test_sources_file_is_well_formed():
     assert len(entries) >= 30
     for e in entries:
         assert e["state"] in STATES and e["title"]
-        assert ("url" in e) != ("page" in e)
-        assert (e.get("url") or e["page"]).startswith("https://")
+        assert sum(k in e for k in ("url", "page", "file")) == 1
+        if "file" in e:  # saved by hand: committed next to the sources file
+            assert Path("sources", e["file"]).is_file()
+            assert e["source_url"].startswith("https://")
+        else:
+            assert (e.get("url") or e["page"]).startswith("https://")
         assert check_profile(e["profile"]) == [] if "profile" in e else True
     assert len({e["state"] for e in entries}) >= 15
 
@@ -244,3 +248,30 @@ def test_files_no_listed_source_selects_leave_the_tables():
     assert realdata.selecting(entries, ledger)["WV-pdl-4"] is entries[0]
     entries.append({"state": "WA", "title": "WA", "url": old})
     assert realdata.retired(entries, ledger) == {"WV-faq-3"}
+
+
+def test_a_list_saved_by_hand_is_read_without_any_request(tmp_path):
+    from pathlib import Path
+
+    # a state whose robots.txt forbids automated downloads: a person saves the PDF next to the
+    # sources file, and fetch reads it from there, never touching the state's site
+    (tmp_path / "manual").mkdir()
+    (tmp_path / "manual" / "ma-pdl.pdf").write_bytes(b"%PDF-1.4 saved by hand")
+    src = tmp_path / "sources.yaml"
+    src.write_text(
+        "- state: MA\n  title: MassHealth PDL, saved by hand\n  file: manual/ma-pdl.pdf\n"
+        "  source_url: https://example.org/ma-pdl.pdf\n"
+    )
+
+    def refuse(request):
+        raise AssertionError(f"no request should be made, got {request.url}")
+
+    client = httpx.Client(transport=httpx.MockTransport(refuse))
+    out = tmp_path / "out"
+    first = realdata.fetch(src, out, client=client, delay=0)[0]
+    assert first.status == "ok" and first.new and (out / "pdfs" / first.file).exists()
+    assert first.url == "https://example.org/ma-pdl.pdf"
+    again = realdata.fetch(src, out, client=client, delay=0)[0]
+    assert again.status == "not_modified" and again.file == first.file
+    entries = [{"state": "MA", "file": "manual/ma-pdl.pdf"}]
+    assert realdata.selecting(entries, realdata.read_ledger(out))[Path(first.file).stem]
