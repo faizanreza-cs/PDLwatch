@@ -185,6 +185,12 @@
   page: https://www.hca.nm.gov/preferred-drug-list/
   match: "(?i)PDL Listing|NM_HCA_PDL"
   max: 1
+- state: NM
+  title: New Mexico HCA unified PDL, effective January 1, 2027
+  url: https://www.hca.nm.gov/sites/default/files/2026-12/NM_HCA_PDL%201.1.27.pdf
+- state: NM
+  title: New Mexico HCA unified PDL, effective October 1, 2026
+  url: https://hca.nm.gov/sites/default/files/2026-12/NM_PDL%2010.1.26.pdf
 
 - state: NV
   title: Nevada Medicaid and Nevada Check Up PDL, effective November 1, 2026
