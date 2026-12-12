@@ -57,6 +57,7 @@ ignore = ["N803", "N806"]
 known-third-party = ["dataiku"]
 
 [tool.ruff.lint.per-file-ignores]
+"pdlwatch/tracker.py" = ["E501"]  # HTML templates
 # tool descriptions, prompts and the synthetic prose are text a reader or model reads
 "pdlwatch/agent/tools.py" = ["E501"]
 "pdlwatch/agent/provider.py" = ["E501"]

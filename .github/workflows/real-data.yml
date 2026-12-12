@@ -35,8 +35,9 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write  # to publish the tracker pages to the gh-pages branch
   actions: read  # to download the archive an earlier run kept
+  pages: write
 
 jobs:
   sync:
@@ -130,6 +131,8 @@ jobs:
         run: |
           .venv/bin/python -m pdlwatch.cli publish --out data/release \
             --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+      - name: Build the tracker pages
+        run: .venv/bin/python -m pdlwatch.cli tracker --data data/release --out data/tracker
       - uses: actions/upload-artifact@v4
         with:
           name: medicaid-pdl-coverage
@@ -137,6 +140,22 @@ jobs:
       # the scheduled run on main publishes to Hugging Face, when the HF_TOKEN secret is set
       # (a write token for faizanreza01); manual runs with a state filter don't, since they
       # hold only part of the data
+      # the website lives on gh-pages; the tracker is its tracker/ folder, replaced on each full
+      # run on main (site.yml leaves that folder alone when it publishes the rest of the site)
+      - name: Publish the tracker to the website
+        if: github.ref == 'refs/heads/main' && inputs.states == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name=$(git log -1 --format=%an); email=$(git log -1 --format=%ae)
+          git fetch --depth 1 origin gh-pages
+          git worktree add --detach ../pages FETCH_HEAD
+          rm -rf ../pages/tracker && cp -r data/tracker ../pages/tracker
+          cd ../pages && git add -A tracker
+          if git diff --cached --quiet; then echo "the tracker is already up to date"; exit 0; fi
+          git -c user.name="$name" -c user.email="$email" commit -q -m "Update the coverage tracker"
+          git push origin HEAD:gh-pages
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Pages will rebuild on its own"
       - name: Publish to Hugging Face
         if: github.ref == 'refs/heads/main' && inputs.states == ''
         env:

@@ -30,7 +30,8 @@ jobs:
             git worktree add --detach ../pages && git -C ../pages checkout --orphan gh-pages
           fi
           cd ../pages
-          git rm -rq --ignore-unmatch .
+          # tracker/ is published by the real-data run, not from site/: keep it
+          git rm -rq --ignore-unmatch . ':!tracker'
           cp -r "$GITHUB_WORKSPACE/site/." .
           touch .nojekyll
           git add -A

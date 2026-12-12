@@ -108,6 +108,11 @@ def main(argv: list[str] | None = None) -> int:
     pub.add_argument("--out", type=Path, default=Path("data/release"))
     pub.add_argument("--sources", type=Path, default=Path("sources/medicaid_pdls.yaml"))
     pub.add_argument("--run-url", help="link to the run that built it, for the manifest")
+    trk = sub.add_parser(
+        "tracker", help="build the coverage tracker pages from a published dataset"
+    )
+    trk.add_argument("--data", type=Path, default=Path("data/release"))
+    trk.add_argument("--out", type=Path, default=Path("data/tracker"))
     f = sub.add_parser("sync", help="download new state PDL versions and extract them")
     f.add_argument("--sources", type=Path, default=Path("sources/medicaid_pdls.yaml"))
     f.add_argument("--out", type=Path, default=Path("data/real"))
@@ -133,6 +138,12 @@ def main(argv: list[str] | None = None) -> int:
         return _benchmark(args.folder, args.workers, args.out)
     if args.cmd == "extract":
         return _extract(args)
+    if args.cmd == "tracker":
+        from pdlwatch.tracker import build as build_tracker
+
+        print(json.dumps(build_tracker(args.data, args.out)))
+        return 0
+
     if args.cmd == "publish":
         from pdlwatch.publish import build as publish
 
