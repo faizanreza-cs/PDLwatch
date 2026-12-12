@@ -1,0 +1,34 @@
+import json
+
+import pandas as pd
+
+from pdlwatch.config import get_settings
+from pdlwatch.publish import build
+
+
+def test_publish_writes_dataset(built, tmp_path):
+    sources = tmp_path / "sources.yaml"
+    sources.write_text("- state: ZZ\n  title: x\n  url: https://example.org/x.pdf\n")
+    out = tmp_path / "release"
+    m = build(out, get_settings(), sources=sources, run_url="https://example.org/run/1")
+
+    for name in ("coverage", "changes", "history", "documents", "states"):
+        assert (out / f"{name}.csv").exists() and (out / f"{name}.parquet").exists()
+        assert f"{name}.csv" in m["files"]
+
+    coverage = pd.read_csv(out / "coverage.csv")
+    assert len(coverage) == m["counts"]["coverage_rows"] > 0
+    assert {"state", "product", "status", "pa", "doc_id", "page"} <= set(coverage.columns)
+
+    states = pd.read_csv(out / "states.csv")
+    assert len(states) == 51  # all 50 states and DC, tracked or not
+    tracked = set(states.loc[states["status"] == "tracked", "state"])
+    assert tracked == set(m["states_tracked"])
+    assert set(coverage["state"].unique()) <= tracked  # a tracked state may have no rows yet
+    assert (states.loc[~states["state"].isin(tracked), "drugs_with_status"] == 0).all()
+
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["run"] == "https://example.org/run/1"
+    card = (out / "README.md").read_text()
+    assert card.startswith("---\nlicense: cc-by-4.0")
+    assert "not tracked yet" in card and f"{len(tracked)} of 51" in card
