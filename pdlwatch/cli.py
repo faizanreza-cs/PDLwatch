@@ -104,6 +104,10 @@ def main(argv: list[str] | None = None) -> int:
     ins.add_argument("pdf", type=Path)
     ins.add_argument("--pages", required=True, help="comma-separated page numbers, e.g. 3,52")
     ins.add_argument("--width", type=int, default=48, help="characters shown per phrase")
+    pub = sub.add_parser("publish", help="write the real-data warehouse as an open dataset")
+    pub.add_argument("--out", type=Path, default=Path("data/release"))
+    pub.add_argument("--sources", type=Path, default=Path("sources/medicaid_pdls.yaml"))
+    pub.add_argument("--run-url", help="link to the run that built it, for the manifest")
     f = sub.add_parser("sync", help="download new state PDL versions and extract them")
     f.add_argument("--sources", type=Path, default=Path("sources/medicaid_pdls.yaml"))
     f.add_argument("--out", type=Path, default=Path("data/real"))
@@ -129,6 +133,14 @@ def main(argv: list[str] | None = None) -> int:
         return _benchmark(args.folder, args.workers, args.out)
     if args.cmd == "extract":
         return _extract(args)
+    if args.cmd == "publish":
+        from pdlwatch.publish import build as publish
+
+        m = publish(args.out, sources=args.sources, run_url=args.run_url)
+        print(json.dumps({k: m[k] for k in ("states_tracked", "counts")}, indent=1))
+        print(f"wrote the dataset to {args.out}")
+        return 0
+
     if args.cmd == "sync":
         from pdlwatch.realdata import fetch_and_build
 

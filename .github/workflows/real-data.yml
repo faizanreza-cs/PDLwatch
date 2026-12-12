@@ -126,6 +126,28 @@ jobs:
               esac
             done
           done
+      - name: Build the open dataset
+        run: |
+          .venv/bin/python -m pdlwatch.cli publish --out data/release \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medicaid-pdl-coverage
+          path: data/release
+      # the scheduled run on main publishes to Hugging Face, when the HF_TOKEN secret is set
+      # (a write token for faizanreza01); manual runs with a state filter don't, since they
+      # hold only part of the data
+      - name: Publish to Hugging Face
+        if: github.ref == 'refs/heads/main' && inputs.states == ''
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::notice::HF_TOKEN is not set; the dataset is kept as an artifact only"; exit 0
+          fi
+          uvx --from "huggingface_hub>=0.34" hf upload faizanreza01/medicaid-pdl-coverage \
+            data/release . --repo-type dataset \
+            --commit-message "Update from ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
       - uses: actions/upload-artifact@v4
         with:
           name: real-data-results
