@@ -31,28 +31,31 @@ from pdlwatch.pdf import Line, Page, Phrase, Word
 LIST_ROLES = ("preferred", "preferred_pa", "non_preferred", "not_covered")
 _ROLE_PATTERNS: list[tuple[str, str]] = [
     ("not_covered", r"(not covered|excluded( drugs| products)?|non-covered|not on formulary)"),
-    ("non_preferred", r"(non-? ?preferred|not preferred|non-? ?pdl)"
+    ("non_preferred", r"(non-? ?preferred|not preferred|non-? ?pdl"
+                      r"|drugs on (the )?npdl( which require (prior authorization|pa)( pa)?)?)"
                       r"( agents| drugs| products| medications)?"
                       r"( ?/ ?requires? (prior authorization|pa)"
                       r"| (prior authorization|pa) required)?"),
     ("preferred_pa", r"preferred( agents| drugs| products| medications)?"
                      r"( with (pa|prior authorization|clinical criteria)"
                      r"| ?[-/] ?(pa|prior authorization) required)"),
-    ("preferred", r"preferred( agents| drugs| products| medications)"),
+    ("preferred", r"(preferred( agents| drugs| products| medications)|drugs on (the )?pdl)"),
     ("criteria", r"(pa criteria|clinical criteria|criteria|comments)"),
-    ("class", r"(therapeutic class|(.+ )?drug (class|category)|class|category|therapeutic category"
-              r"|hic3 desc(ription)?|system|body system)"),
+    ("class", r"((.+ )?therapeutic class|(.+ )?drug (class|category)|class|category"
+              r"|therapeutic category|hic3 desc(ription)?|system|body system)"),
     ("code", r"(hic3|hicl|gcn|gcn seq no|gsn|ndc)"),  # a class or product code column
-    ("drug", r"(drug|drug name|drug ?/ ?product( name)?|medication|product|product name|agent"
+    ("drug", r"(drug|drug name|drug class ?/ ?drug name|drug ?/ ?product( name)?|medication|product"
+             r"|product name|agent"
              r"|brand name|label name)"),
     ("generic", r"(generic name|generic)"),
-    ("status", r"(status|pdl status|preferred status|formulary status|preferred\?"
+    ("status", r"(status|pdl status|preferred status|preferred drug status|formulary status"
+               r"|preferred\?"
                r"|preferred y/n|preferred|pdl)"),
     ("tier", r"(tier|drug tier|formulary tier)"),
     ("pa", r"(pa|pa status|prior auth|prior authorization|pa required"
            r"|prior authorization required)"),
-    ("ql", r"(ql|quantity limit|quantity limits|qty limit)"),
-    ("st", r"(st|step therapy|step)"),
+    ("ql", r"(ql|quantity limits?( ql)?( ql)?( days)?|qty limit)"),
+    ("st", r"(st|step therapy( requirements?)?|step)"),
     ("req", r"(requirements/limits|requirements|coverage requirements and limits"
             r"|requirements and limits|restrictions|notes|limits)"),
 ]  # fmt: skip
@@ -88,8 +91,12 @@ _LONG_HEADERS: dict[str, str] = {
 }  # fmt: skip
 
 
+def _norm(text: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9/?\- ]", " ", text.lower()).split())
+
+
 def role(text: str) -> str | None:
-    t = " ".join(re.sub(r"[^a-z0-9/?\- ]", " ", text.lower()).split())
+    t = _norm(text)
     for r, pattern in _ROLE_PATTERNS:
         if re.fullmatch(pattern, t):
             return r
@@ -158,6 +165,16 @@ def header(line: Line, width: float) -> Layout | None:
     tagged = [(role(p.text), p) for p in _join_split_phrases(line.phrases)]
     if not any(r == "drug" for r, _ in tagged):  # "Generic Name" is the drug when it is alone
         tagged = [("drug" if r == "generic" else r, p) for r, p in tagged]
+    # "Preferred | Requires Prior Authorization" over two lists of drugs (DC): with no drug
+    # column, a column titled for prior authorization is the non-preferred list. In a table
+    # with a drug column the same title is a yes/no PA column, and stays one
+    if not any(r == "drug" for r, _ in tagged):
+        tagged = [
+            ("non_preferred", p)
+            if re.fullmatch(r"requires? (prior authorization|pa)( pa)?", _norm(p.text))
+            else (r, p)
+            for r, p in tagged
+        ]
     # one column per role: "Drug Name ... Product" and "Preferred Status ... Number of Preferred"
     # name the drug and the status in their first column; "System | Class" names the class in its
     # last, more specific one

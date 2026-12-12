@@ -592,3 +592,40 @@ def test_stacked_preferred_and_non_preferred_lists():
         ("non_preferred", "BELBUCA (buprenorphine)"),
         ("preferred", "JOURNAVX (suzetrigine)"),
     ]
+
+
+def test_louisiana_dc_and_arizona_header_wordings():
+    la = layout.header(
+        _line(
+            57,
+            ("Descriptive Therapeutic Class", 39),
+            ("Drugs on PDL", 278),
+            ("Drugs on NPDL which Require Prior Authorization (PA)", 483),
+        ),  # fmt: skip
+        792,
+    )
+    assert la is not None and la.mode == "list"
+    assert {"class", "preferred", "non_preferred"} <= la.roles()
+
+    dc = layout.header(_line(76, ("Preferred", 156), ("Requires Prior Authorization", 357)), 612)
+    assert dc is not None and dc.mode == "list" and {"preferred", "non_preferred"} <= dc.roles()
+    # in a table with a drug column the same title is a yes/no PA column, not a list
+    table = layout.header(
+        _line(76, ("Drug Name", 50), ("Status", 250), ("Requires Prior Authorization", 330)), 612
+    )
+    assert table is not None and table.mode == "record" and "non_preferred" not in table.roles()
+
+    az = layout.header(
+        _line(
+            79,
+            ("Drug Class/Drug Name", 114),
+            ("Reference Brand Name", 359),
+            ("Preferred Drug Status", 699),
+            ("PA Status", 914),
+            ("Step Therapy Requirements", 1131),
+            ("Quantity Limit (QL) QL Days", 1322),
+        ),  # fmt: skip
+        1494,
+    )
+    assert az is not None and az.mode == "record"
+    assert {"drug", "status", "pa", "st", "ql"} <= az.roles()
