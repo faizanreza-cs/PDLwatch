@@ -13,17 +13,51 @@
 #
 # `fetch` sends one request per second, identifies itself, honours robots.txt, and skips (and
 # reports) anything that fails. Links go stale as states publish new versions: a failed entry is
-# a prompt to update this file, not an error in the pipeline. Collected October 2026.
+# a prompt to update this file, not an error in the pipeline. Collected October 2026; widened and repaired December 2026.
+
+- state: AK
+  title: Alaska Medicaid PDL, effective January 1, 2027
+  url: https://health.alaska.gov/media/fkwb4ng3/pdl-effective-date-20270101.pdf
+- state: AK
+  title: Alaska Medicaid PDL, effective November 1, 2026
+  url: https://health.alaska.gov/media/p3dhozzq/pdl_effective-date_20261101.pdf
+
+- state: AL
+  title: Alabama Medicaid PDL Reference Tool, effective October 1, 2026
+  url: https://medicaid.alabama.gov/documents/4.0_Programs/4.3_Pharmacy-DME/4.3.7_Preferred_Drug_List/4.3.7_PDL_Reference_Tool_9-16-26.pdf
+
+- state: AR
+  title: Arkansas Medicaid PDL (fee-for-service), replaced each quarter
+  url: https://ar.primetherapeutics.com/documents/d/arkansas/crm-attachment_pdl-document
+
+- state: AZ
+  title: AHCCCS Drug List (current, from the AHCCCS pharmacy page)
+  page: https://www.azahcccs.gov/PlansProviders/Pharmacy/
+  match: "(?i)AHCCCS.?DrugList"
+  max: 1
+
+- state: CA
+  title: Medi-Cal Rx Contract Drugs List (replaced monthly)
+  url: https://medi-calrx.dhcs.ca.gov/cms/medicalrx/static-assets/documents/provider/forms-and-information/cdl/Medi-Cal_Rx_Contract_Drugs_List_FINAL.pdf
 
 - state: CO
-  title: Health First Colorado PDL, effective April 1, 2026
-  url: https://hcpf.colorado.gov/sites/hcpf/files/04-01-26%20PDL%20V1.pdf
-- state: CO
-  title: Health First Colorado PDL, effective January 1, 2026
-  url: https://hcpf.colorado.gov/sites/hcpf/files/01-01-26%20PDL%20V4.pdf
-- state: CO
-  title: Health First Colorado brand favored product list
-  url: https://hcpf.colorado.gov/sites/hcpf/files/Brand%20Favored%20Product%20List%2010.1.25.pdf
+  title: Health First Colorado PDL, effective October 1, 2026 (V4)
+  url: https://hcpf.colorado.gov/sites/g/files/lrnvjt4251/files/10-01-26_PDL_V4.pdf
+
+- state: CT
+  title: Connecticut Medicaid (HUSKY) PDL
+  url: https://www.ctdssmap.com/CTPortal/Portals/0/StaticContent/Publications/CT_PDL_medicaid.pdf
+- state: CT
+  title: Connecticut Medicaid alphabetized PDL
+  url: https://www.ctdssmap.com/CTPortal/Portals/0/StaticContent/Publications/CT_PDL_alpha.pdf
+
+- state: DC
+  title: DC Medicaid PDL (fee-for-service)
+  url: https://dc.fhsc.com/downloads/providers/DCRx_PDL_listing.pdf
+
+- state: DE
+  title: Delaware Medicaid PDL (replaced in place)
+  url: https://medicaidpublications.dhss.delaware.gov/docs/Search?Command=Core_Download&EntryId=940
 
 - state: FL
   title: Florida Medicaid PDL, effective July 1, 2026
@@ -39,14 +73,14 @@
   url: https://www.caresource.com/documents/ga-med-m-2964344-georgia-medicaid-preferred-drug-list.pdf
 
 - state: IA
-  title: Iowa Medicaid PDL, effective January 2026
-  url: https://prod-iowamedicaidpdl.optum.com/content/dam/ffs-medicaid/ia/iowa-webpdl-10126.pdf
-- state: IA
-  title: Iowa Medicaid PDL, April 2025
-  url: https://prod2-iowamedicaidpdl.optum.com/content/dam/ffs-medicare/ia/april-2025-webpdl.pdf
-- state: IA
-  title: Iowa Medicaid pharmacy program changes, June 2025
-  url: https://prod2-iowamedicaidpdl.optum.com/content/dam/ffs-medicare/ia/2685-mc-ffs-d-june-2025-ia-medicaid-pharmacy-program-changes.pdf
+  title: Iowa Medicaid PDL page (current PDL first)
+  page: https://www.iowamedicaidpdl.com/pa-pdl/preferred-drug-lists.html
+  match: "(?i)PDL Effective"
+  max: 1
+
+- state: ID
+  title: Idaho Medicaid PDL with PA criteria (replaced in place)
+  url: https://publicdocuments.dhw.idaho.gov/WebLink/0/edoc/15075/PDL.pdf
 
 - state: IL
   title: Illinois Medicaid PDL, effective October 24, 2025
@@ -57,10 +91,19 @@
 - state: IL
   title: Illinois Medicaid PDL, effective January 1, 2023
   url: https://hfs.illinois.gov/content/dam/soi/en/web/hfs/sitecollectiondocuments/pdl01012023.pdf
+- state: IL
+  title: Illinois Medicaid PDL page (current PDL)
+  page: https://hfs.illinois.gov/medicalproviders/pharmacy/preferred.html
+  match: "(?i)/pdl\\d{8}\\.pdf"
+  max: 1
 
 - state: IN
   title: Indiana Medicaid statewide uniform PDL, effective August 1, 2026
   url: https://contenthub-aem.optumrx.com/content/dam/contenthub/retail-pharmacy-override/assets/customsite-indiana/documents/quicklinks/20260801_INM_SUPDL_Final.pdf
+
+- state: KS
+  title: KanCare Preferred Drug List
+  url: https://www.kdhe.ks.gov/DocumentCenter/View/420/Preferred-Drug-List-PDF
 
 - state: KY
   title: Kentucky Medicaid single PDL, May 31, 2024
@@ -68,6 +111,15 @@
 - state: KY
   title: Kentucky Medicaid single PDL, February 9, 2024
   url: https://kyportal.medimpact.com/sites/default/files/2024-02/kentucky-medicaid-pdl_02092024.pdf
+- state: KY
+  title: Kentucky Medicaid single PDL (MedImpact), current month
+  page: https://kyportal.medimpact.com/provider-documents/drug-information
+  match: "(?i)kentucky-medicaid-pdl"
+  max: 1
+
+- state: LA
+  title: Louisiana Medicaid single PDL (replaced in place)
+  url: https://ldh.la.gov/assets/HealthyLa/Pharmacy/PDL.pdf
 
 - state: MD
   title: Maryland Medicaid PDL, effective July 1, 2026
@@ -79,22 +131,64 @@
   title: Maryland Medicaid advisory 286 (PDL changes, July 2026)
   url: https://health.maryland.gov/mmcp/pap/docs/ADVISORY-286-Maryland-Medicaid-Preferred-Drug-List-effective-7-1-2026.pdf
 
+- state: ME
+  title: MaineCare PDL (current and previous)
+  page: https://www.mainecarepdl.org/preferred-drug-lists.html
+  match: "(?i)pdl-\\d{6}\\.pdf"
+  max: 2
+
 - state: MI
-  title: Michigan Medicaid managed care common formulary, effective August 1, 2026
-  url: https://www.michigan.gov/mdhhs/-/media/Project/Websites/mdhhs/State-of-Michigan-Medicaid-Managed-Care-Common-Formulary.pdf
+  title: Michigan Medicaid single PDL (Prime Therapeutics), replaced monthly
+  url: https://mi.primetherapeutics.com/provider/external/medicaid/mi/doc/en-us/MIRx_PDL.pdf
+
+- state: MN
+  title: Minnesota Uniform PDL (Prime Therapeutics links page, newest first)
+  page: https://minnesota.primetherapeutics.com/links
+  match: "(?i)preferred-drug-list-20"
+  max: 1
 
 - state: MS
-  title: Mississippi Medicaid universal PDL, October 2026
-  url: https://medicaid.ms.gov/wp-content/uploads/2026/08/MS-Medicaid-PDL_October-2026_v1_FINAL.pdf
-- state: MS
-  title: Mississippi Medicaid universal PDL, August 2026
-  url: https://medicaid.ms.gov/wp-content/uploads/2026/07/MS-Medicaid-PDL_August-2026_v1_FINAL.pdf
-- state: MS
-  title: Mississippi Medicaid universal PDL, July 2026
-  url: https://medicaid.ms.gov/wp-content/uploads/2026/07/MS-Medicaid-PDL_July-2026_v3_FINAL.pdf
-- state: MS
-  title: Mississippi Medicaid universal PDL, January 2026
-  url: https://medicaid.ms.gov/wp-content/uploads/2025/12/MS-Medicaid-PDL-January-2026_v1.pdf
+  title: Mississippi Medicaid universal PDL, effective December 1, 2026
+  url: https://www.medicaid.ms.gov/sites/dom/files/Pharmacy/MS%20Medicaid%20PDL_December%202026_FINAL.pdf
+
+- state: MT
+  title: Montana Medicaid pharmacy page (current PDL)
+  page: https://medicaidprovider.mt.gov/19
+  match: "(?i)PDL\\.pdf"
+  max: 1
+
+- state: NC
+  title: NC Medicaid PDL (current, from the PDL page)
+  page: https://medicaid.ncdhhs.gov/providers/programs-and-services/prescription-drugs/preferred-drug-list
+  match: "(?i)nc-medicaid-preferred-drug-list-pdl-effective"
+  max: 1
+
+- state: ND
+  title: North Dakota Medicaid PDL page (newest versions)
+  page: https://ndmedicaid.acentra.com/preferred-drug-list-pdl/
+  match: "(?i)/PDL-20"
+  newest_first: true
+  max: 2
+
+- state: NE
+  title: Nebraska Medicaid PDL (current monthly PDF)
+  page: https://nebraska.fhsc.com/PDL/PDLlistings.asp
+  match: "(?i)NE_PDL-"
+  max: 1
+
+- state: NH
+  title: New Hampshire Medicaid PDL (fee-for-service), effective November 1, 2026
+  url: https://nh.primetherapeutics.com/documents/d/new-hampshire/preferred-drug-list-1
+
+- state: NM
+  title: New Mexico HCA unified PDL page (current listing PDF)
+  page: https://www.hca.nm.gov/preferred-drug-list/
+  match: "(?i)PDL Listing|NM_HCA_PDL"
+  max: 1
+
+- state: NV
+  title: Nevada Medicaid and Nevada Check Up PDL, effective November 1, 2026
+  url: https://nv.primetherapeutics.com/cms/nvm/static-assets/documents2026/sssb/pdl/NV_PDL_11_01_2026.pdf
 
 - state: NY
   title: NYRx preferred drug program PDL
@@ -116,6 +210,9 @@
 - state: OR
   title: Oregon fee-for-service PDL, effective January 1, 2024
   url: https://www.oregon.gov/oha/HSD/OHP/Tools/PDL_2024_01_01_v1.pdf
+- state: OR
+  title: Oregon fee-for-service PDL, effective October 1, 2026
+  url: https://www.oregon.gov/oha/HSD/OHP/Tools/Oregon%20Medicaid%20PDL-1026.pdf
 
 - state: PA
   title: Pennsylvania statewide PDL page
@@ -137,11 +234,25 @@
   title: Pennsylvania statewide PDL, January 2024 (v5)
   url: https://www.dhs.pa.gov/providers/Providers/Documents/Pharmacy%20Services/Penn-Statewide-PDL-2024-v5.pdf
 
+- state: RI
+  title: Rhode Island Medicaid fee-for-service PDL, updated November 10, 2026
+  url: https://eohhs.ri.gov/sites/g/files/xkgbur226/files/2026-11/PDL%2011.10.2026_0.pdf
+
+- state: SC
+  title: South Carolina Medicaid single PDL (current monthly PDF)
+  page: https://southcarolina.fhsc.com/providers/pdl.asp
+  match: "(?i)SCpdl_listing_\\d{8}\\.pdf"
+  max: 1
+
+- state: TN
+  title: TennCare PDL (replaced in place)
+  url: https://contenthub-aem.optumrx.com/content/dam/contenthub/onboarding/assets/Tenncare/Tenncare-PDL.pdf
+
 - state: TX
   title: Texas Vendor Drug Program PDL page
-  page: https://www.txvendordrug.com/formulary/prior-authorization/preferred-drugs
-  match: "(?i)preferred-drug-list|pdl"
-  max: 2
+  page: https://www.txvendordrug.com/formulary/preferred-drugs
+  match: "(?i)preferred-drug-list\\.pdf"
+  max: 1
 
 - state: UT
   title: Utah Medicaid PDL page
@@ -153,10 +264,8 @@
   url: https://medicaid.utah.gov/pharmacy/PDL/files/PDL%20Archive/2024/Utah%20Medicaid%20PDL%20(10-01-24).pdf
 
 - state: VA
-  title: Virginia Medicaid PDL / common core formulary page
-  page: https://www.virginiamedicaidpharmacyservices.com/provider/preferred-drug-list
-  match: "(?i)pdl|preferred|formulary"
-  max: 3
+  title: Virginia Medicaid PDL / Common Core Formulary with criteria, effective October 1, 2026 (v3)
+  url: https://www.virginiamedicaidpharmacyservices.com/provider/external/medicaid/vamps/doc/en-us/VAmed-PDL-List-Criteria-20261001-v3.pdf
 
 - state: VT
   title: Vermont Medicaid PDL with clinical criteria page
@@ -186,9 +295,24 @@
       AHPDL INCLUSION: "Y"
       PHARMACY PREFERRED STATUS: ["P", "N"]
 
+- state: WI
+  title: Wisconsin PDL Quick Reference (current)
+  page: https://www.forwardhealth.wi.gov/WIPortal/content/provider/medicaid/pharmacy/resources.htm.spage
+  match: "(?i)quickref\\d"
+  max: 1
+
 - state: WV
   title: West Virginia Medicaid PDL page
   page: https://bms.wv.gov/preferred-drug-list-and-coverage-details
   match: "(?i)^(?!.*frequently asked).*(preferred drug list|pdl)"  # the list, not its FAQ
   newest_first: true  # the page lists older versions first
   max: 1
+
+- state: WY
+  title: Wyoming Medicaid PDL page (OptumRx)
+  page: https://www.wymedicaid.org/pa-pdl/preferred-drug-lists.html
+  match: "(?i)/pdl-"
+  max: 1
+- state: WY
+  title: Wyoming Medicaid PDL, effective January 1, 2027 (UW School of Pharmacy DUR)
+  url: https://www.uwyo.edu/dur/2027pdldraft2.pdf
