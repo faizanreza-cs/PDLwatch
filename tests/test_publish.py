@@ -54,5 +54,5 @@ def test_tracker_pages_from_the_dataset(built, tmp_path):
     index = json.loads((out / "assets" / "index.json").read_text())
     assert {r["i"] for r in index} == set(ingredients)
     page = (out / index[0]["u"]).read_text()
-    assert "<table>" in page and "Not medical" in page and "generated" not in page.lower()
+    assert "<table" in page and "Not medical" in page and "generated" not in page.lower()
     assert len(slug("x" * 300)) <= 80 and slug("Insulin Glargine") == "insulin-glargine"
