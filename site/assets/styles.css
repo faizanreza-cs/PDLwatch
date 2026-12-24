@@ -462,3 +462,26 @@ details[open] .pm::after { transform: rotate(0deg); }
   .marquee .dup, .pause { display: none; }
   .btn, .btn svg, .feature, .nav { transition: none; }
 }
+
+/* scene-footer:start */
+.sf{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sf-top),var(--sf-bot));color:var(--sf-ink)}
+.sf-in{position:relative;z-index:1;width:min(1200px,100% - 48px);margin:0 auto;padding:80px 0 0}
+.sf-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px}
+.sf-brand img{display:block;height:34px;width:auto}
+.sf-brand p{font-size:18px;line-height:1.55;color:var(--sf-muted);max-width:31rem;margin:22px 0 30px}
+.sf-social{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.sf-social a{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;color:var(--sf-ink);transition:background .2s,color .2s,transform .2s}
+.sf-social a:hover{background:rgba(255,255,255,.7);color:var(--sf-accent);transform:translateY(-2px)}
+.sf-social svg{width:21px;height:21px}
+.sf-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.sf-cols h2{font-size:16px;line-height:1.3;font-weight:600;letter-spacing:-.01em;text-transform:none;color:var(--sf-ink);margin:0 0 18px}
+.sf-cols ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sf-cols a,.sf-base a{color:var(--sf-muted);text-decoration:none;font-size:15px;transition:color .2s}
+.sf-cols a:hover,.sf-base a:hover{color:var(--sf-ink);text-decoration:underline;text-underline-offset:3px}
+.sf-base{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-top:60px;padding-top:22px;border-top:1px solid var(--sf-line);font-size:14px;color:var(--sf-muted)}
+.sf-base p{margin:0}.sf-base a{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.sf-scene{display:block;position:relative;z-index:0;width:100%;height:clamp(260px,40vw,560px);object-fit:cover;object-position:50% 100%;margin-top:-3vw;pointer-events:none;user-select:none}
+.sf-dark .sf-scene{margin-top:0}
+@media (max-width:900px){.sf-top{grid-template-columns:1fr;gap:44px}}
+@media (max-width:560px){.sf-in{width:calc(100% - 32px);padding-top:56px}.sf-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 20px}.sf-brand p{font-size:16px}.sf-base{flex-direction:column}}
+/* scene-footer:end */
